@@ -277,9 +277,16 @@ class MovieSeeder extends Seeder
             $movie = Movie::create($movieData);
 
             // Create city relationships
-            $cityIds = $cityIndices ? $cities->whereIn('id', function($key) use ($cities, $cityIndices) {
-                return in_array($key, $cityIndices);
-            })->pluck('id')->toArray() : [];
+//            $cityIds = $cityIndices ? $cities->whereIn('id', function($key) use ($cities, $cityIndices) {
+//                return in_array($key, $cityIndices);
+//            })->pluck('id')->toArray() : [];
+            $cityIds = [];
+            foreach ($cityIndices as $index) {
+                // Get city at the specified index, if it exists
+                if (isset($cities[$index])) {
+                    $cityIds[] = $cities[$index]->id;
+                }
+            }
 
             if (!empty($cityIds)) {
                 // Create movie-city relationships in pivot table
