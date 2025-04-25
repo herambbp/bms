@@ -2,6 +2,7 @@
 
 namespace App\Domain\Movie\Repositories;
 
+use App\Application\Movie\DTOs\MovieDTO;
 use App\Domain\Movie\Entities\Movie;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -26,19 +27,19 @@ interface MovieRepositoryInterface
     /**
      * Create a new movie
      *
-     * @param array $data
+     * @param MovieDTO $movieDTO
      * @return Movie
      */
-    public function create(array $data): Movie;
+    public function create(MovieDTO $movieDTO): Movie;
 
     /**
      * Update an existing movie
      *
      * @param string $id
-     * @param array $data
+     * @param MovieDTO $movieDTO
      * @return Movie|null
      */
-    public function update(string $id, array $data): ?Movie;
+    public function update(string $id, MovieDTO $movieDTO): ?Movie;
 
     /**
      * Delete a movie

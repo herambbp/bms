@@ -2,6 +2,7 @@
 
 namespace App\Infrastructure\Movie\Repositories;
 
+use App\Application\Movie\DTOs\MovieDTO;
 use App\Domain\Movie\Entities\Movie;
 use App\Domain\Movie\Repositories\MovieRepositoryInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -73,21 +74,36 @@ class MovieRepository implements MovieRepositoryInterface
     /**
      * @inheritDoc
      */
-    public function create(array $data): Movie
+    public function create(MovieDTO $movieDTO): Movie
     {
+        $data = [
+            'title' => $movieDTO->title,
+            'description' => $movieDTO->description,
+            'trailer_url' => $movieDTO->trailer_url,
+            'poster_url' => $movieDTO->poster_url,
+            'release_date' => $movieDTO->release_date,
+            'duration' => $movieDTO->duration,
+            'language' => $movieDTO->language,
+            'genre' => $movieDTO->genre,
+            'rating' => $movieDTO->rating,
+            'status' => $movieDTO->status,
+        ];
+
         $movie = $this->movie->create($data);
 
-        if (isset($data['city_ids']) && is_array($data['city_ids'])) {
-            $movie->cities()->sync($data['city_ids']);
+        if (!empty($movieDTO->cities)) {
+            $cityIds = array_column($movieDTO->cities, 'id');
+            $movie->cities()->sync($cityIds);
         }
 
         return $movie->fresh('cities');
+
     }
 
     /**
      * @inheritDoc
      */
-    public function update(string $id, array $data): ?Movie
+    public function update(string $id, MovieDTO $movieDTO): ?Movie
     {
         $movie = $this->movie->find($id);
 
@@ -95,10 +111,24 @@ class MovieRepository implements MovieRepositoryInterface
             return null;
         }
 
+        $data = [
+            'title' => $movieDTO->title,
+            'description' => $movieDTO->description,
+            'trailer_url' => $movieDTO->trailer_url,
+            'poster_url' => $movieDTO->poster_url,
+            'release_date' => $movieDTO->release_date,
+            'duration' => $movieDTO->duration,
+            'language' => $movieDTO->language,
+            'genre' => $movieDTO->genre,
+            'rating' => $movieDTO->rating,
+            'status' => $movieDTO->status,
+        ];
+
         $movie->update($data);
 
-        if (isset($data['city_ids']) && is_array($data['city_ids'])) {
-            $movie->cities()->sync($data['city_ids']);
+        if (!empty($movieDTO->cities)) {
+            $cityIds = array_column($movieDTO->cities, 'id');
+            $movie->cities()->sync($cityIds);
         }
 
         return $movie->fresh('cities');

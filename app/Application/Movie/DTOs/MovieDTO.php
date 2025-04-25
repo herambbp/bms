@@ -2,6 +2,8 @@
 
 namespace App\Application\Movie\DTOs;
 
+use Illuminate\Support\Str;
+
 class MovieDTO
 {
     /**
@@ -58,6 +60,41 @@ class MovieDTO
                 'id' => $city->id,
                 'name' => $city->name
             ])->toArray()
+        );
+    }
+
+    /**
+     * Create a new movie DTO from request data
+     *
+     * @param array $data
+     * @return self
+     */
+    public static function fromRequest(array $data): self
+    {
+        // Generate a temporary ID for new movie
+        $tempId = (string) Str::uuid();
+
+        // Extract city IDs if provided
+        $cities = [];
+        if (isset($data['city_ids']) && is_array($data['city_ids'])) {
+            foreach ($data['city_ids'] as $cityId) {
+                $cities[] = ['id' => $cityId];
+            }
+        }
+
+        return new self(
+            id: $tempId,
+            title: $data['title'],
+            description: $data['description'] ?? '',
+            trailer_url: $data['trailer_url'] ?? null,
+            poster_url: $data['poster_url'] ?? null,
+            release_date: $data['release_date'] ?? date('Y-m-d'),
+            duration: (int)($data['duration'] ?? 0),
+            language: $data['language'],
+            genre: $data['genre'],
+            rating: isset($data['rating']) ? (float)$data['rating'] : null,
+            status: $data['status'],
+            cities: $cities
         );
     }
 }

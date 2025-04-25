@@ -53,5 +53,29 @@ class MovieService
 
         return MovieDTO::fromModel($movie);
     }
+
+    /**
+     * Create a new movie
+     *
+     * @param array $movieData
+     * @return MovieDTO
+     */
+    public function createMovie(array $movieData): MovieDTO
+    {
+        $movieDTO = MovieDTO::fromRequest($movieData);
+        $movie = $this->movieRepository->create($movieDTO);
+        return MovieDTO::fromModel($movie);
+    }
+
+    public function updateMovie(string $id, MovieDTO $movieDTO): MovieDTO
+    {
+        $movie = $this->movieRepository->update($id, $movieDTO);
+
+        // If movie not found, throw exception
+        if (!$movie) {
+            throw new MovieNotFoundException("Movie with ID {$id} not found");
+        }
+        return MovieDTO::fromModel($movie);
+    }
 }
 
