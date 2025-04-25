@@ -1,13 +1,14 @@
-<?php 
+<?php
 
 namespace App\Http\Routes\v1;
 
-use App\Http\Controllers\AuthController;
+use App\Http\Controllers\API\AuthController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function() {
     Route::post('otp/get', [AuthController::class, 'sendOtp']);
     Route::post('otp/verify', [AuthController::class, 'verifyOtp']);
+    Route::post('/refresh', [AuthController::class, 'refreshToken']);
 });
 
 Route::middleware('auth:api')->group(function() {

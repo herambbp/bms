@@ -1,15 +1,15 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\API;
 
 use App\Application\Auth\DTOs\OtpSendDTO;
 use App\Application\Auth\DTOs\OtpVerifyDTO;
 use App\Application\Auth\Validators\OtpSendValidator;
 use App\Application\Auth\Validators\OtpVerifyValidator;
+use App\Http\Controllers\Controller;
 use App\Infrastructure\Auth\Services\AuthService;
 use App\Infrastructure\Auth\Services\OtpService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -22,7 +22,7 @@ class AuthController extends Controller
         $this->authService = $authService;
     }
 
-    public function sendOtp(OtpSendValidator $request): JsonResponse 
+    public function sendOtp(OtpSendValidator $request): JsonResponse
     {
         $dto = new OtpSendDTO($request->validated());
         $this->otpService->sendOtp($dto);
@@ -46,4 +46,34 @@ class AuthController extends Controller
             'expires_in' => auth('api')->factory()->getTTL() * 60
         ]);
     }
+
+    /**
+     * Refresh a token.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function refreshToken(): JsonResponse
+    {
+        // The 'auth:api' middleware ensures the user is authenticated.
+        // The refresh method automatically invalidates the old token (adds it to the blacklist).
+        $newToken = $this->authService->refreshToken();
+        return $this->respondWithToken($newToken);
+    }
+
+    /**
+     * Get the token array structure.
+     *
+     * @param  string $token
+     * @return \Illuminate\Http\JsonResponse
+     */
+    protected function respondWithToken(string $token): JsonResponse
+    {
+        return response()->json([
+            'access_token' => $token,
+            'token_type' => 'bearer',
+            // Get the token expiry time from the auth guard configuration
+            'expires_in' => auth('api')->factory()->getTTL() * 60
+        ]);
+    }
+
 }
