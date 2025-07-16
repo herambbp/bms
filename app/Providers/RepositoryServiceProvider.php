@@ -6,10 +6,14 @@ use App\Core\Interfaces\AuthRepositoryInterface;
 use App\Core\Interfaces\UserRepositoryInterface;
 use App\Domain\Movie\Repositories\CityRepositoryInterface;
 use App\Domain\Movie\Repositories\MovieRepositoryInterface;
+use App\Domain\Show\Repositories\ShowRepositoryInterface;
+use App\Domain\Theater\Repositories\TheaterRepositoryInterface;
 use App\Infrastructure\Auth\Repositories\AuthRepository;
 use App\Infrastructure\Auth\Repositories\UserRepository;
 use App\Infrastructure\Movie\Repositories\CityRepository;
 use App\Infrastructure\Movie\Repositories\MovieRepository;
+use App\Infrastructure\Show\Repositories\ShowRepository;
+use App\Infrastructure\Theater\Repositories\TheaterRepository;
 use Illuminate\Support\ServiceProvider;
 
 class RepositoryServiceProvider extends ServiceProvider
@@ -23,6 +27,8 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
         $this->app->bind(CityRepositoryInterface::class, CityRepository::class);
         $this->app->bind(MovieRepositoryInterface::class, MovieRepository::class);
+        $this->app->bind(TheaterRepositoryInterface::class, TheaterRepository::class);
+        $this->app->bind(ShowRepositoryInterface::class, ShowRepository::class);
     }
 
     /**
