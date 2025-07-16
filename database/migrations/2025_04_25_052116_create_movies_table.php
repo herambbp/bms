@@ -26,7 +26,9 @@ return new class extends Migration
             $table->timestamps();
 
             // Add full-text search index
-            $table->fullText(['title', 'description']);
+            if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+                $table->fullText('title');
+            }
         });
     }
 
