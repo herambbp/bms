@@ -39,6 +39,17 @@ class MovieController extends Controller
                 'data' => $movieDTO
             ], 201);
 
+        } catch (MovieNotFoundException $e) {
+            Log::error('Failed to create movie: ' . $e->getMessage(), [
+                'exception' => $e,
+                'request_data' => $request->validated()
+            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to create movie',
+                'error' => config('app.debug') ? $e->getMessage() : 'Resource Not Found'
+            ], 404);
+
         } catch (Exception $e) {
             Log::error('Failed to create movie: ' . $e->getMessage(), [
                 'exception' => $e,
