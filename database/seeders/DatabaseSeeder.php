@@ -19,7 +19,8 @@ class DatabaseSeeder extends Seeder
             CitySeeder::class,
             MovieSeeder::class,
             TheaterSeeder::class,
-            ShowSeeder::class
+            ShowSeeder::class,
+            SeatSeeder::class,
         ]);
     }
 }
