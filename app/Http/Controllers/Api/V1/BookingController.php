@@ -94,4 +94,18 @@ class BookingController extends Controller
             ], 500);
         }
     }
+
+    public function confirmBooking(Request $request)
+    {
+        $data = $request->validate([
+            'show_id'           => 'required|uuid',
+            'locked_seat_ids'   => 'required|array',
+            'locked_seat_ids.*' => 'uuid',
+            'payment_id'        => 'required|string'
+        ]);
+
+        $booking = $this->bookingService->confirmBooking(auth()->id(), $data);
+
+        return response()->json(['booking_id' => $booking->id], 201);
+    }
 }
