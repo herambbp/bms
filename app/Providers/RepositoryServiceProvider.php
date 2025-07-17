@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Core\Interfaces\AuthRepositoryInterface;
 use App\Core\Interfaces\UserRepositoryInterface;
+use App\Domain\Booking\Repositories\BookingRepositoryInterface;
 use App\Domain\Movie\Repositories\CityRepositoryInterface;
 use App\Domain\Movie\Repositories\MovieRepositoryInterface;
 use App\Domain\Seat\Repositories\SeatRepositoryInterface;
@@ -11,6 +12,7 @@ use App\Domain\Show\Repositories\ShowRepositoryInterface;
 use App\Domain\Theater\Repositories\TheaterRepositoryInterface;
 use App\Infrastructure\Auth\Repositories\AuthRepository;
 use App\Infrastructure\Auth\Repositories\UserRepository;
+use App\Infrastructure\Booking\Repositories\BookingRepository;
 use App\Infrastructure\Movie\Repositories\CityRepository;
 use App\Infrastructure\Movie\Repositories\MovieRepository;
 use App\Infrastructure\Seat\Repositories\SeatRepository;
@@ -32,6 +34,7 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(TheaterRepositoryInterface::class, TheaterRepository::class);
         $this->app->bind(ShowRepositoryInterface::class, ShowRepository::class);
         $this->app->bind(SeatRepositoryInterface::class, SeatRepository::class);
+        $this->app->bind(BookingRepositoryInterface::class, BookingRepository::class);
     }
 
     /**
