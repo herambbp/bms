@@ -3,11 +3,16 @@
 namespace App\Application\Booking\Services;
 
 use App\Application\Booking\DTOs\SeatMapDTO;
+use App\Domain\Booking\Entities\Booking;
 use App\Domain\Booking\Repositories\BookingLockServiceInterface;
 use App\Domain\Booking\Repositories\BookingRepositoryInterface;
 use App\Domain\Seat\Repositories\SeatRepositoryInterface;
 use App\Domain\Show\Repositories\ShowRepositoryInterface;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
+use Stripe\Stripe;
+use Stripe\PaymentIntent;
+use Carbon\Carbon;
 
 class BookingService
 {
@@ -155,5 +160,53 @@ class BookingService
             'failed' => array_merge($failedSeats, $lockResult['failed'])
         ];
     }
-}
 
+    public function confirmBooking(string $userId, array $data): Booking
+    {
+        $showId = $data['show_id'];
+        $seatIds = $data['locked_seat_ids'];
+
+        // 1. Validate Stripe payment
+        Stripe::setApiKey(config('services.stripe.secret'));
+        $intent = PaymentIntent::retrieve($data['payment_id']);
+        if ($intent->status !== 'succeeded' || $intent->metadata['user_id'] !== $userId) {
+            throw new \Exception('Payment validation failed.');
+        }
+
+        // 2. Check Redis lock
+        $lockKey = "locked_seats:$showId";
+        foreach ($seatIds as $seatId) {
+            $lockData = $this->bookingLockService->getLock($lockKey, $seatId);
+            if (!$lockData || $lockData['user_id'] !== $userId) {
+                throw new \Exception("Seat $seatId not locked by user.");
+            }
+        }
+
+        // 3. Ensure seats not already booked
+        $alreadyBooked = $this->bookingRepository->areSeatsBooked($showId, $seatIds);
+        if (!empty($alreadyBooked)) {
+            throw new \Exception("Some seats are already booked.");
+        }
+
+        // 4. Persist Booking
+        return DB::transaction(function () use ($userId, $showId, $seatIds, $intent, $lockKey) {
+
+            $booking = $this->bookingRepository->createBooking([
+                'user_id'     => $userId,
+                'show_id'     => $showId,
+                'status' => 'confirmed',
+                'payment_id'  => $intent->id,
+                'total_amount' => $intent->amount_received,
+            ]);
+
+            $this->bookingRepository->attachSeats($booking->id, $seatIds);
+
+            foreach ($seatIds as $seatId) {
+                $this->bookingLockService->removeLock($lockKey, $seatId);
+            }
+
+            return $booking;
+        });
+    }
+
+}
