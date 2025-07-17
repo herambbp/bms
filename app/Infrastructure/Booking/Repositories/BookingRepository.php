@@ -3,11 +3,16 @@
 namespace App\Infrastructure\Booking\Repositories;
 
 use App\Domain\Booking\Repositories\BookingRepositoryInterface;
+use App\Infrastructure\Redis\RedisService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
 
 class BookingRepository implements BookingRepositoryInterface
 {
+    public function __construct(
+        private RedisService $redisService
+    ) {
+    }
     /**
      * Get all booked seats for a specific show
      *
@@ -36,9 +41,6 @@ class BookingRepository implements BookingRepositoryInterface
      */
     public function getLockedSeatsByShowId(string $showId): array
     {
-        $redisKey = "locked_seats:{$showId}";
-        $lockedSeats = Redis::smembers($redisKey);
-
-        return $lockedSeats;
+        return $this->redisService->getLockedSeatsByShowId($showId);
     }
 }
