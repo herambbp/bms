@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use App\Core\Interfaces\AuthRepositoryInterface;
 use App\Core\Interfaces\UserRepositoryInterface;
+use App\Domain\Booking\Repositories\BookingLockServiceInterface;
 use App\Domain\Booking\Repositories\BookingRepositoryInterface;
+use App\Domain\Booking\Services\RedisBookingLockService;
 use App\Domain\Movie\Repositories\CityRepositoryInterface;
 use App\Domain\Movie\Repositories\MovieRepositoryInterface;
 use App\Domain\Seat\Repositories\SeatRepositoryInterface;
@@ -35,6 +37,7 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(ShowRepositoryInterface::class, ShowRepository::class);
         $this->app->bind(SeatRepositoryInterface::class, SeatRepository::class);
         $this->app->bind(BookingRepositoryInterface::class, BookingRepository::class);
+        $this->app->bind(BookingLockServiceInterface::class, RedisBookingLockService::class);
     }
 
     /**
