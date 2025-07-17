@@ -5,4 +5,5 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:api'])->group(function () {
     Route::get('/shows/{id}/seats', [BookingController::class, 'getAvailableSeats']);
+    Route::post('shows/{id}/lock-seats', [BookingController::class, 'lockSeats']);
 });
