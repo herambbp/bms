@@ -16,6 +16,7 @@ return new class extends Migration
             $table->uuid('user_id');
             $table->uuid('show_id');
             $table->string('status')->default('pending'); // pending, confirmed, cancelled
+            $table->string('payment_id');
             $table->decimal('total_amount', 10, 2);
             $table->timestamp('expires_at')->nullable();
             $table->timestamps();
