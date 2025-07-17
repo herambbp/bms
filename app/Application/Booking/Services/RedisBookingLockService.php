@@ -5,6 +5,7 @@ namespace App\Domain\Booking\Services;
 use App\Domain\Booking\Repositories\BookingLockServiceInterface;
 use App\Infrastructure\Redis\RedisService;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Redis;
 
 class RedisBookingLockService implements BookingLockServiceInterface
 {
@@ -70,5 +71,15 @@ class RedisBookingLockService implements BookingLockServiceInterface
             return in_array($seatId, $seatIds);
         });
     }
-}
 
+    public function getLock(string $key, string $seatId): ?array
+    {
+        $json = Redis::hget($key, $seatId);
+        return $json ? json_decode($json, true) : null;
+    }
+
+    public function removeLock(string $key, string $seatId): void
+    {
+        Redis::hdel($key, $seatId);
+    }
+}

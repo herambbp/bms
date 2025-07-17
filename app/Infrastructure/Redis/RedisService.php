@@ -79,7 +79,7 @@ class RedisService
         $expiredSeats = [];
 
         foreach ($allLocks as $seatId => $jsonData) {
-            $lockData = json_decode($jsonData, true);
+            $lockData = json_decode($jsonData, true); //deserialiations to array
             $expiresAtStr = $lockData['expires_at'] ?? null;
 
             if ($expiresAtStr && CarbonImmutable::parse($expiresAtStr)->isAfter($now)) {
