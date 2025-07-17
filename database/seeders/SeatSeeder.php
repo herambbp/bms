@@ -4,9 +4,7 @@ namespace Database\Seeders;
 
 use App\Domain\Seat\Entities\Seat;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 use App\Domain\Theater\Entities\Theater;
-use Illuminate\Support\Str;
 
 class SeatSeeder extends Seeder
 {
